@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IELTS Field Notes</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#FAF9F6; --recess:#F2F0EA; --ink:#141413; --muted:#5C5B56;
+  --accent:#1F5C46; --on-accent:#FFFFFF; --rule:color-mix(in srgb,var(--ink) 14%,transparent);
+  --serif:"Newsreader",Georgia,serif; --sans:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ground:#111214;--recess:#191B1F;--ink:#F3F4F6;--muted:#A6A9B0;--accent:#83C5A7;--on-accent:#0D1A14}
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--ground);color:var(--ink);font:400 15px/1.55 var(--sans)}
+.app{max-width:480px;margin:0 auto;padding:20px 20px calc(96px + env(safe-area-inset-bottom))}
+h1{font:500 30px/1.15 var(--serif);letter-spacing:-.02em}
+h2{font:500 20px/1.3 var(--serif);letter-spacing:-.01em;margin:32px 0 8px}
+.sub{color:var(--muted);margin-top:4px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font:500 15px/1.2 var(--sans);color:inherit;background:none;border:0;cursor:pointer;border-radius:11px;transition:transform .15s ease,background-color .15s ease,opacity .15s ease}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on-accent);min-height:48px;padding:0 20px;width:100%}
+.quiet{color:var(--accent);min-height:44px;padding:0 4px}
+[hidden]{display:none!important}
+
+/* filters */
+.seg{display:flex;gap:20px;border-bottom:1px solid var(--rule);margin:20px 0 16px}
+.seg button{border-radius:0;padding:10px 0;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.seg button[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+
+.meter{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}
+.track{height:3px;background:var(--rule)}
+.track i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease-out}
+
+/* card */
+.stage{perspective:1200px;margin:20px 0 16px}
+.card{display:grid;width:100%;text-align:left;transform-style:preserve-3d;transition:transform .29s cubic-bezier(.3,1.25,.5,1);border-radius:12px;font-weight:400;cursor:pointer}
+.card:active{transform:scale(.99)}
+.card.flipped{transform:rotateY(180deg)}
+.card.flipped:active{transform:rotateY(180deg) scale(.99)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--recess);border-radius:12px;min-height:336px;padding:24px;display:flex;flex-direction:column}
+.back{transform:rotateY(180deg)}
+.kind,.hint{color:var(--muted);font-size:13px;display:block}
+.hint{margin-top:auto;padding-top:16px}
+.term{display:block;margin:auto 0;text-align:center;font:400 36px/1.2 var(--serif);letter-spacing:-.02em;overflow-wrap:anywhere}
+.term small{display:block;font:400 14px/1.5 var(--sans);color:var(--muted);letter-spacing:0;margin-top:12px}
+.meaning{display:block;font:500 22px/1.35 var(--serif);margin:16px 0}
+.example{display:block;font:italic 400 18px/1.5 var(--serif);border-top:1px solid var(--rule);padding-top:16px}
+.note{display:block;margin-top:16px;color:var(--muted);font-size:14px}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate button{min-height:56px;background:var(--recess)}
+.rate button span{display:block;font:400 12px/1.4 var(--sans);color:var(--muted);margin-top:2px}
+.rate .top{background:var(--accent);color:var(--on-accent)}
+.rate .top span{color:inherit}
+.done{padding:40px 0;border-bottom:1px solid var(--rule);margin-bottom:20px}
+
+/* writing */
+.prompt{font:400 19px/1.5 var(--serif);margin:20px 0;padding:16px 0;border-block:1px solid var(--rule)}
+.essay{font:400 18px/1.7 var(--serif)}
+mark{background:none;color:inherit;border-bottom:2px solid var(--accent)}
+sup{font:500 11px var(--mono);color:var(--accent);margin-left:2px}
+.q{border-bottom:1px solid var(--rule);padding:16px 0}
+.q label{display:grid;grid-template-columns:24px 1fr;font-weight:500}
+textarea{width:100%;min-height:88px;margin-top:10px;padding:12px;border:1px solid transparent;border-radius:10px;background:var(--recess);color:var(--ink);font:400 16px/1.5 var(--sans);resize:vertical}
+textarea::placeholder{color:var(--muted)}
+.count{text-align:right;font-size:12px;color:var(--muted);margin-top:4px}
+.status{color:var(--muted);font-size:13px;margin-top:10px;min-height:20px}
+
+/* progress */
+.row{padding:14px 0;border-bottom:1px solid var(--rule)}
+.row div:first-child{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px}
+.bands{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.bands i{height:5px;background:linear-gradient(90deg,var(--accent) var(--f),var(--rule) var(--f))}
+.big{font:500 48px/1 var(--mono);letter-spacing:-.04em}
+
+nav{position:fixed;inset:auto 0 0;background:var(--ground);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{min-height:60px;border-radius:0;color:var(--muted);border-top:2px solid transparent;margin-top:-1px}
+nav button[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .card,.card.flipped,.card.flipped:active,.back{transform:none}
+  .face{backface-visibility:visible;-webkit-backface-visibility:visible}
+  .card .back,.card.flipped .front{visibility:hidden}
+  .card.flipped .back{visibility:visible}
+}
+</style>
+</head>
+<body>
+<main class="app">
+
+<section id="v-cards">
+  <h1>Today's cards</h1>
+  <p class="sub">Say your answer aloud, then turn the card.</p>
+  <div class="seg" id="filters">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="Vocabulary" aria-pressed="false">Vocabulary</button>
+    <button data-f="Structure" aria-pressed="false">Structures</button>
+  </div>
+  <div class="meter"><span id="left"></span><span class="num" id="ratio"></span></div>
+  <div class="track"><i id="bar"></i></div>
+  <div id="study">
+    <div class="stage"><button class="card" id="card" aria-live="polite">
+      <span class="face front" id="front"></span><span class="face back" id="back"></span>
+    </button></div>
+    <div class="rate">
+      <button data-r="again" disabled>Again<span>later today</span></button>
+      <button data-r="good" disabled>Good<span>in 3 days</span></button>
+      <button data-r="mastered" class="top" disabled>Mastered<span>retire</span></button>
+    </div>
+    <button class="quiet" id="undo" disabled>Undo last rating</button>
+  </div>
+  <div id="done" hidden>
+    <div class="done"><h2 style="margin-top:0">Set complete</h2><p class="sub" id="summary"></p></div>
+    <button class="primary" id="restart">Practise this set again</button>
+  </div>
+</section>
+
+<section id="v-writing" hidden>
+  <h1>Writing defense</h1>
+  <p class="sub">Task 2, body paragraph. Explain each marked choice as you would to your tutor.</p>
+  <p class="prompt">Some people believe that city centres should be closed to private cars. To what extent do you agree or disagree?</p>
+  <p class="essay">Restricting private cars would make city centres considerably safer and cleaner. <mark>Admittedly</mark><sup>1</sup>, shop owners may fear losing customers who prefer to drive. However, streets that are pleasant to walk in <mark>tend to attract</mark><sup>2</sup> more visitors, not fewer. <mark>This</mark><sup>3</sup> suggests that the economic risk is smaller than it first appears.</p>
+  <h2>Your defense</h2>
+  <form id="defense">
+    <div id="questions"></div>
+    <p class="status" id="status" role="status">Write at least 8 words for each answer.</p>
+    <button class="primary" id="save" disabled>Save defense</button>
+  </form>
+</section>
+
+<section id="v-progress" hidden>
+  <h1>Progress</h1>
+  <p class="sub">Writing bands from your tutor's latest marking. Sample data.</p>
+  <h2>Overall writing</h2>
+  <p><span class="big">6.5</span> <span class="sub">target <span class="num">7.0</span></span></p>
+  <div id="criteria" style="margin-top:12px"></div>
+  <h2>Card mastery</h2>
+  <div id="mastery"></div>
+  <h2>Next step</h2>
+  <p>Coherence is your lowest band. In your next paragraph, check that every “this” points to one clear idea.</p>
+</section>
+</main>
+
+<nav aria-label="Sections"><div>
+  <button data-v="cards" aria-current="page">Cards</button>
+  <button data-v="writing">Writing</button>
+  <button data-v="progress">Progress</button>
+</div></nav>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const tg = window.Telegram?.WebApp;
+
+/* ---------- theme: follow Telegram, but never drop below 4.5:1 ---------- */
+const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
+const mix = (a,b,t) => hex(rgb(a).map((v,i) => v + (rgb(b)[i]-v)*t));
+const lum = h => rgb(h).map(v => (v/=255) <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4)
+  .reduce((s,v,i) => s + v*[.2126,.7152,.0722][i], 0);
+const cr = (a,b) => (Math.max(lum(a),lum(b))+.05) / (Math.min(lum(a),lum(b))+.05);
+const extreme = bgs => ['#000000','#FFFFFF'].sort((a,b) =>
+  Math.min(...bgs.map(g=>cr(b,g))) - Math.min(...bgs.map(g=>cr(a,g))))[0];
+function legible(c, bgs){
+  const end = extreme(bgs);
+  for (let t=0; t<=1; t+=.05){ const x = mix(c,end,t); if (bgs.every(g => cr(x,g) >= 4.5)) return x; }
+  return end;
+}
+function applyTheme(){
+  const p = tg?.themeParams;
+  if (!p?.bg_color) return;               // outside Telegram: CSS defaults
+  const ground = p.bg_color;
+  let recess = p.secondary_bg_color || ground;
+  if (cr(ground,recess) < 1.04) recess = mix(ground, extreme([ground]), .06);
+  const bgs = [ground, recess];
+  const ink = legible(p.text_color || extreme(bgs), bgs);
+  const accent = legible(p.button_color || '#1F5C46', bgs);
+  let on = p.button_text_color || '#FFFFFF';
+  if (cr(on,accent) < 4.5) on = extreme([accent]);
+  const vars = {ground, recess, ink, muted: legible(p.hint_color || ink, bgs), accent, 'on-accent': on};
+  for (const k in vars) document.documentElement.style.setProperty('--'+k, vars[k]);
+  if (tg.isVersionAtLeast?.('6.1')){ tg.setHeaderColor('bg_color'); tg.setBackgroundColor(ground); }
+}
+tg?.ready(); tg?.expand(); tg?.onEvent?.('themeChanged', applyTheme); applyTheme();
+
+function haptic(kind){
+  if (!tg?.isVersionAtLeast?.('6.1')) return;
+  const h = tg.HapticFeedback;
+  if (kind === 'flip') h.impactOccurred('light');
+  else if (kind === 'again') h.impactOccurred('medium');
+  else h.notificationOccurred('success');
+}
+const store = {
+  get(k,d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
+};
+
+/* ---------- cards (replace with your API data) ---------- */
+const CARDS = [
+ ['v1','Vocabulary','mitigate','verb','to make a problem less serious','Planting street trees can mitigate the effects of summer heat.','Takes a problem as its object: mitigate the impact, the risk, the damage.'],
+ ['v2','Vocabulary','detrimental','adjective','causing harm','Long periods of screen use may be detrimental to children’s sleep.','Followed by “to”. More precise than “bad” in Task 2.'],
+ ['v3','Vocabulary','a widening gap','noun phrase','a difference that keeps growing','The chart shows a widening gap between urban and rural incomes.','Useful in Task 1 when two lines move apart.'],
+ ['v4','Vocabulary','allocate','verb','to set aside money or time for a purpose','Governments should allocate more funding to public libraries.','Pattern: allocate something to or for something.'],
+ ['s1','Structure','Not only … but also …','emphasis','adds a second, stronger point','Not only does cycling reduce traffic, but it also improves public health.','When “Not only” starts the sentence, invert subject and auxiliary.'],
+ ['s2','Structure','Were + subject + to …','formal conditional','a formal way to describe a hypothetical','Were fares to be halved, more commuters would use the train.','Use once at most; repeated inversion sounds forced.'],
+ ['s3','Structure','The more …, the more …','comparison','two changes that happen together','The more accessible a service is, the more people rely on it.','Keep the two halves parallel.']
+].map(([id,kind,term,pos,meaning,example,note]) => ({id,kind,term,pos,meaning,example,note}));
+
+let ratings = store.get('ielts.ratings', {}), filter = 'all', queue = [], total = 0, history = [];
+const deck = () => CARDS.filter(c => filter === 'all' || c.kind === filter);
+
+function start(all){
+  queue = deck().filter(c => all || !(ratings[c.id] === 'mastered' || ratings[c.id] > Date.now()));
+  total = deck().length; history = []; render();
+}
+function setFlip(on){
+  $('#card').classList.toggle('flipped', on);
+  $('#front').setAttribute('aria-hidden', on); $('#back').setAttribute('aria-hidden', !on);
+  $$('.rate button').forEach(b => b.disabled = !on);
+}
+function render(){
+  const c = queue[0], done = total - queue.length;
+  $('#left').textContent = queue.length ? `${queue.length} to review` : 'Nothing left to review';
+  $('#ratio').textContent = `${done} / ${total}`;
+  $('#bar').style.width = (total ? done/total*100 : 0) + '%';
+  $('#study').hidden = !c; $('#done').hidden = !!c;
+  if (!c){
+    const n = deck().filter(x => ratings[x.id] === 'mastered').length;
+    $('#summary').textContent = `${n} of ${total} cards mastered. The rest come back for review.`;
+    return;
+  }
+  const card = $('#card');
+  card.style.transition = 'none'; setFlip(false);   // reset without showing the next answer
+  $('#front').innerHTML = `<span class="kind">${c.kind}</span><span class="term">${c.term}<small>${c.pos}</small></span><span class="hint">Tap to turn</span>`;
+  $('#back').innerHTML = `<span class="kind">${c.term}</span><span class="meaning">${c.meaning}</span><span class="example">${c.example}</span><span class="note">${c.note}</span>`;
+  card.offsetWidth; card.style.transition = '';
+  $('#undo').disabled = !history.length;
+}
+function rate(r){
+  if (!$('#card').classList.contains('flipped') || !queue.length) return;
+  history.push({queue:[...queue], ratings:{...ratings}});
+  const c = queue.shift(); ratings[c.id] = r === 'good' ? Date.now() + 3*864e5 : r;   // 'good' stores its due date
+  if (r === 'again') queue.push(c);
+  store.set('ielts.ratings', ratings); haptic(r); render(); progress();
+}
+$('#card').onclick = () => { setFlip(!$('#card').classList.contains('flipped')); haptic('flip'); };
+$$('.rate button').forEach(b => b.onclick = () => rate(b.dataset.r));
+$('#undo').onclick = () => { const s = history.pop(); if (!s) return; ({queue,ratings} = s); store.set('ielts.ratings',ratings); render(); progress(); };
+$('#restart').onclick = () => start(true);
+$$('#filters button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f; $$('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); start(false);
+});
+document.addEventListener('keydown', e => {
+  if ($('#v-cards').hidden || e.target.tagName === 'TEXTAREA') return;
+  const r = {'1':'again','2':'good','3':'mastered'}[e.key]; if (r) rate(r);
+});
+
+/* ---------- writing defense ---------- */
+const QS = ['Why open this sentence with “Admittedly”? What does it prepare the reader for?',
+  'Why “tend to attract” rather than “attract”?',
+  'What exactly does “This” refer to? Rewrite it if a reader could be unsure.'];
+const saved = store.get('ielts.defense', []);
+$('#questions').innerHTML = QS.map((q,i) => `<div class="q"><label for="a${i}"><span class="num">${i+1}</span><span>${q}</span></label><textarea id="a${i}" placeholder="I chose this because…"></textarea><p class="count num" id="c${i}"></p></div>`).join('');
+const areas = $$('textarea'), words = t => t.trim() ? t.trim().split(/\s+/).length : 0;
+function check(){
+  areas.forEach((a,i) => $('#c'+i).textContent = `${words(a.value)} words`);
+  $('#save').disabled = !areas.every(a => words(a.value) >= 8);
+}
+areas.forEach((a,i) => { a.value = saved[i] || ''; a.oninput = () => { check(); $('#status').textContent = 'Write at least 8 words for each answer.'; }; });
+$('#defense').onsubmit = e => {
+  e.preventDefault();
+  const ok = store.set('ielts.defense', areas.map(a => a.value));   // swap for your POST request
+  $('#status').textContent = ok ? 'Saved on this device. Not yet sent to a tutor.' : 'Could not save. Copy your answers before leaving.';
+  if (ok) haptic('good');
+};
+check();
+
+/* ---------- progress ---------- */
+function progress(){
+  $('#criteria').innerHTML = [['Task response',6.5],['Coherence and cohesion',6],['Lexical resource',7],['Grammatical range and accuracy',6.5]]
+    .map(([n,b]) => `<div class="row"><div><span>${n}</span><span class="num">${b.toFixed(1)}</span></div><div class="bands" role="img" aria-label="Band ${b} of 9">${Array.from({length:9},(_,i)=>`<i style="--f:${Math.max(0,Math.min(1,b-i))*100}%"></i>`).join('')}</div></div>`).join('');
+  $('#mastery').innerHTML = [['Vocabulary','Vocabulary'],['Structures','Structure']].map(([label,k]) => {
+    const all = CARDS.filter(c => c.kind === k), n = all.filter(c => ratings[c.id] === 'mastered').length;
+    return `<div class="row"><div><span>${label}</span><span class="num">${n} / ${all.length}</span></div><div class="track"><i style="width:${n/all.length*100}%"></i></div></div>`;
+  }).join('');
+}
+
+$$('nav button').forEach(b => b.onclick = () => {
+  $$('nav button').forEach(x => x.toggleAttribute('aria-current', false));
+  b.setAttribute('aria-current','page');
+  ['cards','writing','progress'].forEach(v => $('#v-'+v).hidden = v !== b.dataset.v);
+  scrollTo(0,0);
+});
+start(false); progress();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "IELTS Tutor Bot & Mini App",
+  "description": "Production-ready full-stack Telegram Bot and Mini App for private IELTS tutors and students with Gemini AI grading and spaced-repetition flashcards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
